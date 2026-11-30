@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เครื่องมือตรวจสอบประกาศยกเลิกโฉนดและเลขที่ดินอัตโนมัติ</title>
+    <title>เครื่องมือตรวจสอบประกาศยกเลิกโฉนดและเลขที่ดินอัตโนมัติ | Land Valuer Audit</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- SheetJS (XLSX) -->
@@ -15,93 +15,339 @@
     </script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Google Font (Sarabun) -->
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Sarabun & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Sarabun', sans-serif; }
+        :root {
+            --navy-deep: #0b1628;
+            --navy-mid: #13233c;
+            --gold-accent: #d97706;
+            --gold-bright: #f59e0b;
+            --survey-emerald: #059669;
+            --survey-teal: #0d9488;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f4f7fa;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Cadastral Survey Grid & Subtle Drift Animation */
+        .cadastral-grid-bg {
+            background-image:
+                linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+                radial-gradient(circle at 85% 10%, rgba(217, 119, 6, 0.08), transparent 42%),
+                radial-gradient(circle at 12% 85%, rgba(13, 148, 136, 0.08), transparent 45%);
+            background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%;
+            animation: gridDrift 28s linear infinite;
+        }
+
+        .header-survey-overlay {
+            background-image:
+                linear-gradient(to right, rgba(245, 158, 11, 0.07) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(245, 158, 11, 0.07) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        @keyframes gridDrift {
+            0% {
+                background-position: 0 0, 0 0, 0 0, 0 0;
+            }
+            100% {
+                background-position: 36px 36px, 36px 36px, 0 0, 0 0;
+            }
+        }
+
+        /* Entrance & Micro-interaction Animations */
+        @keyframes fadeUpIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes itemPopIn {
+            from {
+                opacity: 0;
+                transform: scale(0.97) translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes progressSheen {
+            0% {
+                transform: translateX(-120%);
+            }
+            100% {
+                transform: translateX(250%);
+            }
+        }
+
+        @keyframes compassSpinSlow {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes foundPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.25);
+            }
+            50% {
+                box-shadow: 0 0 0 5px rgba(5, 150, 105, 0);
+            }
+        }
+
+        .animate-fade-up {
+            animation: fadeUpIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .delay-100 { animation-delay: 0.08s; }
+        .delay-200 { animation-delay: 0.16s; }
+        .delay-300 { animation-delay: 0.24s; }
+
+        .file-item-enter {
+            animation: itemPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .compass-badge-spin {
+            animation: compassSpinSlow 18s linear infinite;
+        }
+
+        .found-badge-pulse {
+            animation: foundPulse 2.4s ease-in-out infinite;
+        }
+
+        /* Progress Bar Sweep Sheen */
+        .progress-bar-valued {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(90deg, #0d9488 0%, #059669 55%, #d97706 100%);
+        }
+
+        .progress-bar-valued::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+            animation: progressSheen 1.8s ease-in-out infinite;
+        }
+
+        /* Tactile Card Elevation */
+        .valuer-card {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .valuer-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px -10px rgba(11, 22, 40, 0.12);
+        }
+
+        .drop-zone-interactive {
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .drop-zone-interactive:hover {
+            transform: scale(1.01);
+            box-shadow: 0 8px 20px -12px rgba(217, 119, 6, 0.28);
+        }
+
+        .drop-zone-dragover {
+            transform: scale(1.015) !important;
+            border-color: #d97706 !important;
+            background-color: rgba(245, 158, 11, 0.08) !important;
+        }
+
+        /* Respect reduced motion preferences */
+        @media (prefers-reduced-motion: reduce) {
+            .cadastral-grid-bg,
+            .animate-fade-up,
+            .file-item-enter,
+            .compass-badge-spin,
+            .found-badge-pulse,
+            .progress-bar-valued::after {
+                animation: none !important;
+                transition: none !important;
+            }
+            .valuer-card:hover,
+            .drop-zone-interactive:hover {
+                transform: none !important;
+            }
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="cadastral-grid-bg text-slate-800 min-h-screen flex flex-col">
 
-    <!-- Header -->
-    <header class="bg-indigo-700 text-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center">
-            <div class="flex items-center space-x-3 mb-2 md:mb-0">
-                <div class="bg-white/10 p-2.5 rounded-xl backdrop-blur-sm">
-                    <i data-lucide="file-search" class="w-8 h-8 text-indigo-100"></i>
+    <!-- Top Cadastral & Valuation Header -->
+    <header class="bg-[#0b1628] text-white shadow-lg border-b-2 border-amber-500/80 relative overflow-hidden">
+        <div class="header-survey-overlay absolute inset-0 pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 relative z-10 flex flex-col lg:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3.5">
+                <div class="relative bg-gradient-to-br from-amber-500/20 to-teal-500/20 p-3 rounded-xl border border-amber-400/40 shadow-inner">
+                    <i data-lucide="compass" class="w-8 h-8 text-amber-400 compass-badge-spin"></i>
+                    <span class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#0b1628]"></span>
                 </div>
                 <div>
-                    <h1 class="text-xl font-bold tracking-wide">เครื่องมือตรวจสอบประกาศยกเลิกที่ดิน</h1>
-                    <p class="text-xs text-indigo-200">รองรับหลายไฟล์ Excel และ PDF พร้อมกัน, แบบโฉนดที่ดิน, แบบเรียงเลขที่ดิน และเงื่อนไขเล่ม</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-mono-code uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                            CADASTRAL &amp; LAND VALUATION AUDIT
+                        </span>
+                        <span class="text-[11px] font-mono-code text-slate-400">UTM / CHANOTE / PARCEL ENGINE</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white mt-0.5">
+                        เครื่องมือตรวจสอบประกาศยกเลิกที่ดิน
+                    </h1>
+                    <p class="text-xs text-slate-300">
+                        รองรับหลายไฟล์ Excel และ PDF พร้อมกัน, แบบโฉนดที่ดิน, แบบเรียงเลขที่ดิน และเงื่อนไขเล่ม สำหรับงานประเมินราคาและตรวจสอบกรรมสิทธิ์
+                    </p>
                 </div>
             </div>
-            <div class="flex items-center space-x-2 text-xs bg-indigo-800/60 px-3 py-1.5 rounded-lg border border-indigo-600">
-                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
-                <span>ประมวลผลปลอดภัยบน 100% Client-side Browser</span>
+
+            <div class="flex flex-wrap items-center justify-center gap-2.5 text-xs">
+                <div class="flex items-center space-x-2 bg-[#13233c]/90 px-3 py-1.5 rounded-lg border border-slate-700/80">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-amber-400"></i>
+                    <span class="text-slate-200 font-medium">Land Valuer Workbench</span>
+                </div>
+                <div class="flex items-center space-x-2 bg-emerald-950/80 px-3 py-1.5 rounded-lg border border-emerald-500/30">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                    <span class="text-emerald-200">ประมวลผลปลอดภัยบน 100% Client-side Browser</span>
+                </div>
             </div>
         </div>
     </header>
 
     <!-- Main Container -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- Live Valuation & Cadastral KPI Strip -->
+        <section aria-label="สรุปข้อมูลเชิงประเมิน" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 animate-fade-up">
+            <div class="valuer-card bg-white/95 backdrop-blur-sm p-4 rounded-2xl border border-slate-200/90 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">รายการแปลงทั้งหมด</p>
+                    <p id="kpiTotalRows" class="text-2xl font-bold font-mono-code text-slate-900 mt-1">0</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">จากบัญชี Excel ที่นำเข้า</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700">
+                    <i data-lucide="layers" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <div class="valuer-card bg-white/95 backdrop-blur-sm p-4 rounded-2xl border border-slate-200/90 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-700">พบประกาศยกเลิก</p>
+                    <p id="kpiFoundCount" class="text-2xl font-bold font-mono-code text-amber-600 mt-1">0</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">แปลงที่ต้องเฝ้าระวังด้านสิทธิ</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <div class="valuer-card bg-white/95 backdrop-blur-sm p-4 rounded-2xl border border-slate-200/90 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">ไม่พบประกาศยกเลิก</p>
+                    <p id="kpiNotFoundCount" class="text-2xl font-bold font-mono-code text-emerald-700 mt-1">0</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">ไม่พบในประกาศที่ตรวจสอบ</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <div class="valuer-card bg-white/95 backdrop-blur-sm p-4 rounded-2xl border border-slate-200/90 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-teal-700">สัดส่วนที่พบประกาศ</p>
+                    <p id="kpiHitRate" class="text-2xl font-bold font-mono-code text-teal-700 mt-1">0.0%</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">อัตราการตรวจพบเทียบทั้งหมด</p>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-600">
+                    <i data-lucide="gauge" class="w-5 h-5"></i>
+                </div>
+            </div>
+        </section>
 
         <!-- Step 1: File Upload Section -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-up delay-100">
             
             <!-- Excel Upload Box (Multiple) -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div class="valuer-card bg-white/95 backdrop-blur-sm p-6 rounded-2xl shadow-sm border border-slate-200/90 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-600 via-teal-500 to-amber-500"></div>
                 <div>
-                    <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center justify-between mb-4 gap-2">
                         <h2 class="font-semibold text-slate-900 flex items-center space-x-2">
+                            <span class="w-6 h-6 rounded-md bg-[#0b1628] text-amber-400 font-mono-code text-xs flex items-center justify-center font-bold">01</span>
                             <i data-lucide="file-spreadsheet" class="w-5 h-5 text-emerald-600"></i>
-                            <span>1. ไฟล์ Excel (เลือกได้ 1 หรือหลายไฟล์)</span>
+                            <span>ไฟล์ Excel บัญชีรายการที่ดิน (1 หรือหลายไฟล์)</span>
                         </h2>
-                        <span id="excelStatusBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-medium">0 ไฟล์ (0 แถว)</span>
+                        <span id="excelStatusBadge" class="font-mono-code text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium border border-slate-200">0 ไฟล์ (0 แถว)</span>
                     </div>
 
-                    <div id="excelDropZone" class="border-2 border-dashed border-slate-300 hover:border-emerald-500 rounded-xl p-6 text-center cursor-pointer transition bg-slate-50/50 hover:bg-emerald-50/30 relative">
+                    <div id="excelDropZone" class="drop-zone-interactive border-2 border-dashed border-slate-300 hover:border-emerald-600 rounded-xl p-6 text-center cursor-pointer bg-slate-50/70 hover:bg-emerald-50/40 relative">
                         <input type="file" id="excelFile" accept=".xlsx, .xls" multiple class="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10">
                         <div class="flex flex-col items-center pointer-events-none space-y-2">
-                            <div class="p-3 bg-emerald-100 text-emerald-600 rounded-full">
+                            <div class="p-3 bg-emerald-100/90 text-emerald-700 rounded-xl border border-emerald-200/80 shadow-xs">
                                 <i data-lucide="upload-cloud" class="w-6 h-6"></i>
                             </div>
-                            <p class="text-sm font-medium text-slate-700">ลากไฟล์ Excel มาวาง (หลายไฟล์ได้) หรือ <span class="text-emerald-600 underline">คลิกเพื่อเลือกไฟล์</span></p>
-                            <p class="text-xs text-slate-400">รองรับนามสกุล .xlsx, .xls (ระบบจะรวมข้อมูลให้อัตโนมัติ)</p>
+                            <p class="text-sm font-medium text-slate-800">ลากไฟล์ Excel มาวาง (หลายไฟล์ได้) หรือ <span class="text-emerald-700 font-semibold underline decoration-amber-500/70 underline-offset-4">คลิกเพื่อเลือกไฟล์</span></p>
+                            <p class="text-xs text-slate-500">รองรับนามสกุล <span class="font-mono-code text-slate-700">.xlsx, .xls</span> (อ้างอิง Col A โฉนด, C ตำบล, G ระวาง, J เลขที่ดิน, O เล่ม)</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Excel File List -->
-                <div id="excelFileListContainer" class="mt-4 max-h-28 overflow-y-auto space-y-1.5 hidden pr-1">
+                <div id="excelFileListContainer" class="mt-4 max-h-32 overflow-y-auto space-y-1.5 hidden pr-1">
                     <!-- Rendered via JS -->
                 </div>
             </div>
 
             <!-- PDF Upload Box (Multiple) -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col justify-between">
+            <div class="valuer-card bg-white/95 backdrop-blur-sm p-6 rounded-2xl shadow-sm border border-slate-200/90 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-rose-500 to-slate-800"></div>
                 <div>
-                    <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center justify-between mb-4 gap-2">
                         <h2 class="font-semibold text-slate-900 flex items-center space-x-2">
+                            <span class="w-6 h-6 rounded-md bg-[#0b1628] text-amber-400 font-mono-code text-xs flex items-center justify-center font-bold">02</span>
                             <i data-lucide="file-text" class="w-5 h-5 text-rose-600"></i>
-                            <span>2. ไฟล์ PDF ประกาศยกเลิก (หลายไฟล์ได้)</span>
+                            <span>ไฟล์ PDF ประกาศยกเลิก (หลายไฟล์ได้)</span>
                         </h2>
-                        <span id="pdfCountBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-medium">0 ไฟล์</span>
+                        <span id="pdfCountBadge" class="font-mono-code text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium border border-slate-200">0 ไฟล์</span>
                     </div>
 
-                    <div id="pdfDropZone" class="border-2 border-dashed border-slate-300 hover:border-rose-500 rounded-xl p-6 text-center cursor-pointer transition bg-slate-50/50 hover:bg-rose-50/30 relative">
+                    <div id="pdfDropZone" class="drop-zone-interactive border-2 border-dashed border-slate-300 hover:border-amber-600 rounded-xl p-6 text-center cursor-pointer bg-slate-50/70 hover:bg-amber-50/35 relative">
                         <input type="file" id="pdfFiles" accept=".pdf" multiple class="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10">
                         <div class="flex flex-col items-center pointer-events-none space-y-2">
-                            <div class="p-3 bg-rose-100 text-rose-600 rounded-full">
+                            <div class="p-3 bg-amber-100/90 text-amber-700 rounded-xl border border-amber-200/80 shadow-xs">
                                 <i data-lucide="files" class="w-6 h-6"></i>
                             </div>
-                            <p class="text-sm font-medium text-slate-700">ลากไฟล์ PDF หลายไฟล์มาวาง หรือ <span class="text-rose-600 underline">คลิกเลือกไฟล์</span></p>
-                            <p class="text-xs text-slate-400">ตั้งชื่อไฟล์ลงท้ายด้วยเล่ม เช่น ...-67 เพื่อกรองคอลัมน์ O อัตโนมัติ</p>
+                            <p class="text-sm font-medium text-slate-800">ลากไฟล์ PDF หลายไฟล์มาวาง หรือ <span class="text-amber-700 font-semibold underline decoration-emerald-600/70 underline-offset-4">คลิกเลือกไฟล์</span></p>
+                            <p class="text-xs text-slate-500">ตั้งชื่อไฟล์ลงท้ายด้วยเล่ม เช่น <span class="font-mono-code text-slate-700">...-67</span> เพื่อกรองคอลัมน์ O อัตโนมัติ</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- PDF File List -->
-                <div id="pdfFileListContainer" class="mt-4 max-h-28 overflow-y-auto space-y-1.5 hidden pr-1">
+                <div id="pdfFileListContainer" class="mt-4 max-h-32 overflow-y-auto space-y-1.5 hidden pr-1">
                     <!-- Rendered via JS -->
                 </div>
             </div>
@@ -109,23 +355,26 @@
         </div>
 
         <!-- Action & Progress Bar -->
-        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="w-full md:w-2/3">
-                <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
-                    <span id="progressStatusText">พร้อมสำหรับการตรวจสอบข้อมูล</span>
-                    <span id="progressPercentText">0%</span>
+        <div class="valuer-card bg-white/95 backdrop-blur-sm p-6 rounded-2xl shadow-sm border border-slate-200/90 flex flex-col lg:flex-row items-center justify-between gap-5 animate-fade-up delay-200">
+            <div class="w-full lg:w-2/3 space-y-2">
+                <div class="flex items-center justify-between text-xs font-medium text-slate-700">
+                    <span id="progressStatusText" class="flex items-center space-x-2">
+                        <span class="inline-block w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span>พร้อมสำหรับการตรวจสอบข้อมูล</span>
+                    </span>
+                    <span id="progressPercentText" class="font-mono-code font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200/80">0%</span>
                 </div>
-                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-                    <div id="progressBar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200/80 p-0.5">
+                    <div id="progressBar" class="progress-bar-valued h-full rounded-full transition-all duration-300" style="width: 0%"></div>
                 </div>
             </div>
 
-            <div class="flex items-center space-x-3 w-full md:w-auto justify-end">
-                <button id="startProcessBtn" disabled class="w-full md:w-auto px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-medium rounded-xl shadow-sm transition flex items-center justify-center space-x-2 cursor-pointer disabled:cursor-not-allowed">
-                    <i data-lucide="play" class="w-4 h-4"></i>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto justify-end">
+                <button id="startProcessBtn" disabled class="w-full sm:w-auto px-6 py-2.5 bg-[#0b1628] hover:bg-[#162947] disabled:bg-slate-200 disabled:text-slate-400 text-white font-medium rounded-xl shadow-sm transition-all duration-200 active:scale-[0.98] flex items-center justify-center space-x-2 cursor-pointer disabled:cursor-not-allowed border border-amber-500/30 disabled:border-transparent">
+                    <i data-lucide="play" class="w-4 h-4 text-amber-400"></i>
                     <span>เริ่มตรวจสอบข้อมูล</span>
                 </button>
-                <button id="exportExcelBtn" disabled class="w-full md:w-auto px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-medium rounded-xl shadow-sm transition flex items-center justify-center space-x-2 cursor-pointer disabled:cursor-not-allowed">
+                <button id="exportExcelBtn" disabled class="w-full sm:w-auto px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:bg-slate-200 disabled:text-slate-400 text-white font-medium rounded-xl shadow-sm transition-all duration-200 active:scale-[0.98] flex items-center justify-center space-x-2 cursor-pointer disabled:cursor-not-allowed">
                     <i data-lucide="download" class="w-4 h-4"></i>
                     <span>ส่งออก Excel ผลลัพธ์</span>
                 </button>
@@ -133,23 +382,24 @@
         </div>
 
         <!-- Results Table Section -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="p-4 border-b border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4 bg-slate-50/50">
-                <div class="flex items-center space-x-3 w-full md:w-auto">
+        <div class="valuer-card bg-white/95 backdrop-blur-sm rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden animate-fade-up delay-300">
+            <div class="p-4 sm:px-6 border-b border-slate-200 flex flex-col lg:flex-row items-center justify-between gap-4 bg-gradient-to-r from-slate-50 via-white to-amber-50/30">
+                <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
                     <h3 class="font-semibold text-slate-900 flex items-center space-x-2">
-                        <i data-lucide="table" class="w-5 h-5 text-indigo-600"></i>
-                        <span>ผลลัพธ์การตรวจสอบ</span>
+                        <span class="w-2 h-5 rounded-full bg-amber-500"></span>
+                        <i data-lucide="table" class="w-5 h-5 text-[#0b1628]"></i>
+                        <span>ผลลัพธ์การตรวจสอบแปลงที่ดิน</span>
                     </h3>
-                    <span id="resultCountBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium border border-indigo-100">0 รายการ</span>
+                    <span id="resultCountBadge" class="font-mono-code text-xs px-3 py-1 rounded-full bg-[#0b1628] text-amber-300 font-semibold border border-amber-500/30">0 รายการ</span>
                 </div>
 
                 <!-- Filters -->
-                <div class="flex items-center space-x-2 w-full md:w-auto">
-                    <div class="relative flex-grow md:w-64">
-                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
-                        <input type="text" id="searchInput" placeholder="ค้นหาโฉนด, ตำบล, ระวาง, ชื่อไฟล์..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-indigo-500">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+                    <div class="relative flex-grow sm:w-72">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5"></i>
+                        <input type="text" id="searchInput" placeholder="ค้นหาโฉนด, ตำบล, ระวาง, ชื่อไฟล์..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15 transition">
                     </div>
-                    <select id="filterStatus" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-indigo-500">
+                    <select id="filterStatus" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-medium text-slate-700 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15 transition cursor-pointer">
                         <option value="all">สถานะทั้งหมด</option>
                         <option value="found">พบประกาศยกเลิก</option>
                         <option value="not_found">ไม่พบ</option>
@@ -158,29 +408,32 @@
             </div>
 
             <!-- Table Container -->
-            <div class="overflow-x-auto max-h-[500px]">
+            <div class="overflow-x-auto max-h-[540px]">
                 <table class="w-full text-left border-collapse text-xs">
-                    <thead class="bg-slate-100 text-slate-600 sticky top-0 z-10 font-semibold">
+                    <thead class="bg-[#0b1628] text-slate-200 sticky top-0 z-10 font-semibold tracking-wide">
                         <tr>
-                            <th class="p-3 border-b">ลำดับ</th>
-                            <th class="p-3 border-b">ไฟล์ Excel ต้นฉบับ</th>
-                            <th class="p-3 border-b">โฉนด (A)</th>
-                            <th class="p-3 border-b">ตำบล (C)</th>
-                            <th class="p-3 border-b">ระวาง UTM (G)</th>
-                            <th class="p-3 border-b">เลขที่ดิน (J)</th>
-                            <th class="p-3 border-b">เล่ม (O)</th>
-                            <th class="p-3 border-b">รูปแบบค้นหา</th>
-                            <th class="p-3 border-b">สถานะ</th>
-                            <th class="p-3 border-b">ไฟล์ PDF / หน้า</th>
-                            <th class="p-3 border-b">รายละเอียดประกาศยกเลิก</th>
+                            <th class="p-3 border-b border-slate-700 font-mono-code text-amber-300">ลำดับ</th>
+                            <th class="p-3 border-b border-slate-700">ไฟล์ Excel ต้นฉบับ</th>
+                            <th class="p-3 border-b border-slate-700">โฉนด (A)</th>
+                            <th class="p-3 border-b border-slate-700">ตำบล (C)</th>
+                            <th class="p-3 border-b border-slate-700">ระวาง UTM (G)</th>
+                            <th class="p-3 border-b border-slate-700">เลขที่ดิน (J)</th>
+                            <th class="p-3 border-b border-slate-700">เล่ม (O)</th>
+                            <th class="p-3 border-b border-slate-700">รูปแบบค้นหา</th>
+                            <th class="p-3 border-b border-slate-700">สถานะ</th>
+                            <th class="p-3 border-b border-slate-700">ไฟล์ PDF / หน้า</th>
+                            <th class="p-3 border-b border-slate-700">รายละเอียดประกาศยกเลิก</th>
                         </tr>
                     </thead>
                     <tbody id="resultTableBody" class="divide-y divide-slate-100">
                         <tr>
-                            <td colspan="11" class="text-center py-12 text-slate-400">
-                                <div class="flex flex-col items-center justify-center space-y-2">
-                                    <i data-lucide="folder-open" class="w-10 h-10 text-slate-300"></i>
-                                    <p>ยังไม่มีข้อมูล กรุณาอัปโหลดไฟล์ Excel และ PDF แล้วกดเริ่มตรวจสอบ</p>
+                            <td colspan="11" class="text-center py-14 text-slate-400">
+                                <div class="flex flex-col items-center justify-center space-y-2.5">
+                                    <div class="p-3 rounded-2xl bg-slate-100 border border-slate-200">
+                                        <i data-lucide="folder-open" class="w-8 h-8 text-slate-400"></i>
+                                    </div>
+                                    <p class="font-medium text-slate-600">ยังไม่มีข้อมูล กรุณาอัปโหลดไฟล์ Excel และ PDF แล้วกดเริ่มตรวจสอบ</p>
+                                    <p class="text-[11px] text-slate-400">ระบบจะตรวจสอบความตรงกันของเลขโฉนด ตำบล ระวาง UTM เลขที่ดิน และเล่มประกาศอัตโนมัติ</p>
                                 </div>
                             </td>
                         </tr>
@@ -192,8 +445,11 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-        ระบบตรวจสอบประกาศยกเลิกโฉนดและเลขที่ดินอัตโนมัติ © 2026
+    <footer class="bg-[#0b1628] text-slate-400 border-t border-slate-800 py-4 text-center text-xs">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>ระบบตรวจสอบประกาศยกเลิกโฉนดและเลขที่ดินอัตโนมัติ • Land Valuer Cadastral Audit</span>
+            <span class="font-mono-code text-amber-400/90">© 2026 CADASTRAL VALUATION WORKBENCH</span>
+        </div>
     </footer>
 
     <!-- Application Script -->
@@ -208,10 +464,12 @@
 
         // DOM Elements
         const excelFileInput = document.getElementById('excelFile');
+        const excelDropZone = document.getElementById('excelDropZone');
         const excelFileListContainer = document.getElementById('excelFileListContainer');
         const excelStatusBadge = document.getElementById('excelStatusBadge');
 
         const pdfFilesInput = document.getElementById('pdfFiles');
+        const pdfDropZone = document.getElementById('pdfDropZone');
         const pdfFileListContainer = document.getElementById('pdfFileListContainer');
         const pdfCountBadge = document.getElementById('pdfCountBadge');
 
@@ -225,6 +483,44 @@
         const resultCountBadge = document.getElementById('resultCountBadge');
         const searchInput = document.getElementById('searchInput');
         const filterStatus = document.getElementById('filterStatus');
+
+        // KPI Elements
+        const kpiTotalRows = document.getElementById('kpiTotalRows');
+        const kpiFoundCount = document.getElementById('kpiFoundCount');
+        const kpiNotFoundCount = document.getElementById('kpiNotFoundCount');
+        const kpiHitRate = document.getElementById('kpiHitRate');
+
+        // Drag & drop visual feedback for drop zones
+        function setupDropZoneVisuals(dropZone) {
+            if (!dropZone) return;
+            ['dragenter', 'dragover'].forEach(evtName => {
+                dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.add('drop-zone-dragover');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evtName => {
+                dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('drop-zone-dragover');
+                });
+            });
+        }
+        setupDropZoneVisuals(excelDropZone);
+        setupDropZoneVisuals(pdfDropZone);
+
+        // Update KPI Summary Cards
+        function updateKpiSummary(total, found, notFound) {
+            const safeTotal = Number(total) || 0;
+            const safeFound = Number(found) || 0;
+            const safeNotFound = Number(notFound) || 0;
+            const rate = safeTotal > 0 ? ((safeFound / safeTotal) * 100).toFixed(1) : '0.0';
+
+            kpiTotalRows.textContent = safeTotal.toLocaleString();
+            kpiFoundCount.textContent = safeFound.toLocaleString();
+            kpiNotFoundCount.textContent = safeNotFound.toLocaleString();
+            kpiHitRate.textContent = `${rate}%`;
+        }
 
         // --- EXCEL UPLOAD HANDLING (Multiple or Single) ---
         excelFileInput.addEventListener('change', async (e) => {
@@ -274,25 +570,32 @@
             if (excelFilesList.length === 0) {
                 excelFileListContainer.classList.add('hidden');
                 excelStatusBadge.textContent = '0 ไฟล์ (0 แถว)';
-                excelStatusBadge.className = "text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-medium";
+                excelStatusBadge.className = "font-mono-code text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium border border-slate-200";
+                if (processedResults.length === 0) {
+                    updateKpiSummary(0, 0, 0);
+                }
                 return;
             }
 
             excelFileListContainer.classList.remove('hidden');
             excelStatusBadge.textContent = `${excelFilesList.length} ไฟล์ (${totalRows.toLocaleString()} แถว)`;
-            excelStatusBadge.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-medium";
+            excelStatusBadge.className = "font-mono-code text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold border border-emerald-200";
+
+            if (processedResults.length === 0) {
+                updateKpiSummary(totalRows, 0, 0);
+            }
 
             excelFileListContainer.innerHTML = '';
             excelFilesList.forEach((fileObj, index) => {
                 const div = document.createElement('div');
-                div.className = "flex items-center justify-between p-2 bg-emerald-50/70 rounded-lg border border-emerald-100 text-xs";
+                div.className = "file-item-enter flex items-center justify-between p-2.5 bg-emerald-50/70 rounded-xl border border-emerald-200/80 text-xs";
                 div.innerHTML = `
                     <div class="flex items-center space-x-2 truncate">
-                        <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-600 flex-shrink-0"></i>
+                        <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-700 flex-shrink-0"></i>
                         <span class="font-medium text-emerald-950 truncate">${fileObj.name}</span>
-                        <span class="text-[10px] bg-emerald-200 text-emerald-800 px-1.5 py-0.5 rounded flex-shrink-0">${fileObj.rows.length.toLocaleString()} แถว</span>
+                        <span class="font-mono-code text-[10px] bg-emerald-200/80 text-emerald-900 px-1.5 py-0.5 rounded flex-shrink-0">${fileObj.rows.length.toLocaleString()} แถว</span>
                     </div>
-                    <button type="button" onclick="removeExcel(${index})" class="text-rose-500 hover:text-rose-700 font-medium px-1.5 py-0.5">ลบ</button>
+                    <button type="button" onclick="removeExcel(${index})" class="text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded-md font-medium px-2 py-0.5 transition">ลบ</button>
                 `;
                 excelFileListContainer.appendChild(div);
             });
@@ -325,26 +628,26 @@
             if (pdfFilesList.length === 0) {
                 pdfFileListContainer.classList.add('hidden');
                 pdfCountBadge.textContent = '0 ไฟล์';
-                pdfCountBadge.className = "text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-medium";
+                pdfCountBadge.className = "font-mono-code text-xs px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 font-medium border border-slate-200";
                 return;
             }
 
             pdfFileListContainer.classList.remove('hidden');
             pdfCountBadge.textContent = `${pdfFilesList.length} ไฟล์`;
-            pdfCountBadge.className = "text-xs px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 font-medium";
+            pdfCountBadge.className = "font-mono-code text-xs px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-semibold border border-amber-200";
 
             pdfFileListContainer.innerHTML = '';
             pdfFilesList.forEach((file, index) => {
                 const vol = extractVolumeFromFilename(file.name);
                 const div = document.createElement('div');
-                div.className = "flex items-center justify-between p-2 bg-rose-50/60 rounded-lg border border-rose-100 text-xs";
+                div.className = "file-item-enter flex items-center justify-between p-2.5 bg-amber-50/70 rounded-xl border border-amber-200/80 text-xs";
                 div.innerHTML = `
                     <div class="flex items-center space-x-2 truncate">
-                        <i data-lucide="file-text" class="w-4 h-4 text-rose-600 flex-shrink-0"></i>
-                        <span class="font-medium text-slate-800 truncate">${file.name}</span>
-                        <span class="text-[10px] bg-rose-200 text-rose-800 px-1.5 py-0.5 rounded flex-shrink-0">เล่ม: ${vol || 'ไม่ระบุ'}</span>
+                        <i data-lucide="file-text" class="w-4 h-4 text-amber-700 flex-shrink-0"></i>
+                        <span class="font-medium text-slate-900 truncate">${file.name}</span>
+                        <span class="font-mono-code text-[10px] bg-[#0b1628] text-amber-300 px-1.5 py-0.5 rounded flex-shrink-0">เล่ม: ${vol || 'ไม่ระบุ'}</span>
                     </div>
-                    <button type="button" onclick="removePdf(${index})" class="text-rose-500 hover:text-rose-700 font-medium px-1.5 py-0.5">ลบ</button>
+                    <button type="button" onclick="removePdf(${index})" class="text-rose-600 hover:text-rose-800 hover:bg-rose-50 rounded-md font-medium px-2 py-0.5 transition">ลบ</button>
                 `;
                 pdfFileListContainer.appendChild(div);
             });
@@ -393,7 +696,6 @@
             const cleanNum = String(targetNumberStr || '').replace(/\s+/g, '');
 
             if (cleanNum) {
-                // หาตำแหน่งของเลขโฉนดหรือเลขที่ดินแบบตรงขอบเขตตัวเลขในหน้าเอกสาร
                 if (/^\d+$/.test(cleanNum)) {
                     const regex = new RegExp(`(?:^|[^\\d])(${cleanNum})(?:[^\\d]|$)`);
                     const match = regex.exec(pageText);
@@ -407,14 +709,12 @@
             }
 
             if (anchorIdx !== -1) {
-                // 1. ค้นหาคำว่า "ยกเลิก" ที่อยู่ถัดจากเลขแปลงของเรา (ในระยะ 350 ตัวอักษรถัดไป ซึ่งเป็นบรรทัดเดียวกัน)
                 const afterText = pageText.substring(anchorIdx, Math.min(anchorIdx + 350, pageText.length));
                 const nextCancelIdx = afterText.indexOf('ยกเลิก');
                 if (nextCancelIdx !== -1) {
                     return afterText.substring(nextCancelIdx, Math.min(nextCancelIdx + 130, afterText.length)).trim();
                 }
 
-                // 2. เผื่อกรณีรูปแบบเอกสารวางคำว่า "ยกเลิก" ไว้ก่อนหน้าเลขแปลงเล็กน้อย (ในระยะ 150 ตัวอักษรก่อนหน้า)
                 const startBefore = Math.max(0, anchorIdx - 150);
                 const beforeText = pageText.substring(startBefore, anchorIdx);
                 const prevCancelIdx = beforeText.lastIndexOf('ยกเลิก');
@@ -424,7 +724,6 @@
                 }
             }
 
-            // 3. Fallback หากไม่พบคำว่า "ยกเลิก" ในระยะใกล้เคียง
             const fallbackIdx = pageText.indexOf('ยกเลิก');
             if (fallbackIdx !== -1) {
                 return pageText.substring(fallbackIdx, Math.min(fallbackIdx + 130, pageText.length)).trim();
@@ -482,6 +781,9 @@
             }
 
             updateProgress(20, 'กำลังเริ่มกระบวนการตรวจสอบเงื่อนไข Dual Engine...');
+
+            let foundTotal = 0;
+            let notFoundTotal = 0;
 
             for (let i = 0; i < totalRows; i++) {
                 const entry = combinedEntries[i];
@@ -557,7 +859,6 @@
 
                                 if (score > highestScore) {
                                     highestScore = score;
-                                    // ระบุตัวเลขเป้าหมายของแปลงนี้เพื่อดึงรายละเอียดประกาศที่อยู่ใกล้แปลงนั้นที่สุด
                                     const targetAnchor = colA_Chanote !== '' ? colA_Chanote : (colJ_LandNo || colG_Utm);
                                     const detectedNotice = extractContextNotice(page.text, targetAnchor);
 
@@ -578,6 +879,12 @@
                     }
                 }
 
+                if (matchResult.found) {
+                    foundTotal++;
+                } else {
+                    notFoundTotal++;
+                }
+
                 processedResults.push({
                     rowIndex: i + 1,
                     sourceExcel: entry.sourceExcel,
@@ -594,10 +901,12 @@
                 if (i % 50 === 0 || i === totalRows - 1) {
                     const progress = Math.round(20 + ((i + 1) / totalRows) * 80);
                     updateProgress(progress, `กำลังตรวจสอบรายการที่ ${i + 1} จาก ${totalRows}...`);
+                    updateKpiSummary(totalRows, foundTotal, notFoundTotal);
                     await new Promise(resolve => setTimeout(resolve, 0));
                 }
             }
 
+            updateKpiSummary(totalRows, foundTotal, notFoundTotal);
             updateProgress(100, `ตรวจสอบข้อมูลเสร็จสิ้นทั้งหมด ${totalRows.toLocaleString()} รายการ!`);
             renderResults();
             startProcessBtn.removeAttribute('disabled');
@@ -607,7 +916,10 @@
         function updateProgress(percent, text) {
             progressBar.style.width = `${percent}%`;
             progressPercentText.textContent = `${percent}%`;
-            progressStatusText.textContent = text;
+            progressStatusText.innerHTML = `
+                <span class="inline-block w-2 h-2 rounded-full ${percent === 100 ? 'bg-emerald-500' : 'bg-amber-500 animate-ping'}"></span>
+                <span>${text}</span>
+            `;
         }
 
         // --- RENDER RESULTS TABLE ---
@@ -650,24 +962,26 @@
             
             displayLimit.forEach((item) => {
                 const tr = document.createElement('tr');
-                tr.className = "hover:bg-slate-50/80 transition";
+                tr.className = item.found
+                    ? "bg-amber-50/35 hover:bg-amber-50/80 transition"
+                    : "hover:bg-slate-50/90 transition";
                 tr.innerHTML = `
-                    <td class="p-3 border-b text-slate-500">${item.rowIndex}</td>
-                    <td class="p-3 border-b text-emerald-700 font-medium max-w-[160px] truncate" title="${item.sourceExcel}">${item.sourceExcel}</td>
-                    <td class="p-3 border-b font-medium text-slate-900">${item.colA || '-'}</td>
-                    <td class="p-3 border-b text-slate-600">${item.colC || '-'}</td>
-                    <td class="p-3 border-b text-slate-600">${item.colG || '-'}</td>
-                    <td class="p-3 border-b text-slate-600">${item.colJ || '-'}</td>
-                    <td class="p-3 border-b text-slate-600">${item.colO || '-'}</td>
-                    <td class="p-3 border-b text-slate-500">${item.searchType}</td>
+                    <td class="p-3 border-b font-mono-code text-slate-500">${item.rowIndex}</td>
+                    <td class="p-3 border-b text-emerald-800 font-medium max-w-[160px] truncate" title="${item.sourceExcel}">${item.sourceExcel}</td>
+                    <td class="p-3 border-b font-mono-code font-semibold text-slate-900">${item.colA || '-'}</td>
+                    <td class="p-3 border-b text-slate-700">${item.colC || '-'}</td>
+                    <td class="p-3 border-b font-mono-code text-slate-600">${item.colG || '-'}</td>
+                    <td class="p-3 border-b font-mono-code text-slate-600">${item.colJ || '-'}</td>
+                    <td class="p-3 border-b font-mono-code text-slate-700">${item.colO || '-'}</td>
+                    <td class="p-3 border-b text-slate-600">${item.searchType}</td>
                     <td class="p-3 border-b">
                         ${item.found 
-                            ? '<span class="px-2 py-1 bg-emerald-100 text-emerald-700 rounded-md font-medium text-[11px]">พบ</span>' 
-                            : '<span class="px-2 py-1 bg-slate-100 text-slate-500 rounded-md font-medium text-[11px]">ไม่พบ</span>'
+                            ? '<span class="found-badge-pulse inline-flex items-center px-2.5 py-1 bg-amber-100 text-amber-900 border border-amber-300 rounded-md font-semibold text-[11px]">พบประกาศ</span>' 
+                            : '<span class="inline-flex items-center px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200/80 rounded-md font-medium text-[11px]">ไม่พบ</span>'
                         }
                     </td>
-                    <td class="p-3 border-b text-slate-600">${item.matchedPdf !== '-' ? `${item.matchedPdf} (หน้า ${item.matchedPage})` : '-'}</td>
-                    <td class="p-3 border-b text-slate-700 max-w-xs truncate" title="${item.noticeText}">${item.noticeText}</td>
+                    <td class="p-3 border-b font-mono-code text-slate-600">${item.matchedPdf !== '-' ? `${item.matchedPdf} (หน้า ${item.matchedPage})` : '-'}</td>
+                    <td class="p-3 border-b text-slate-800 max-w-xs truncate" title="${item.noticeText}">${item.noticeText}</td>
                 `;
                 resultTableBody.appendChild(tr);
             });
@@ -675,7 +989,7 @@
             if (filtered.length > 1000) {
                 const noticeTr = document.createElement('tr');
                 noticeTr.innerHTML = `
-                    <td colspan="11" class="text-center py-3 bg-amber-50 text-amber-800 font-medium">
+                    <td colspan="11" class="text-center py-3 bg-amber-50 text-amber-900 font-medium border-t border-amber-200">
                         แสดงตัวอย่าง 1,000 รายการแรกจากทั้งหมด ${filtered.length.toLocaleString()} รายการ (กดปุ่ม "ส่งออก Excel ผลลัพธ์" เพื่อดูข้อมูลครบทั้งหมด)
                     </td>
                 `;
